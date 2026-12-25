@@ -1,0 +1,43 @@
+// 内置模型元数据（未登录/本地无客户端目录时的静态兜底）。
+
+const model = (id, context, output, image, reasoning, free = false) => ({
+  id,
+  context,
+  output,
+  image,
+  reasoning,
+  free,
+});
+
+export const BUILTIN_MODELS = [
+  model("GLM-5.4", 1048576, 131072, true, false),
+  model("DeepSeek-V4.1-Flash-1017", 1048576, 131072, true, true),
+  model("Qwen4-Max", 1048576, 131072, true, true),
+  model("MiniMax-M4", 1048576, 131072, true, false),
+  model("Kimi-K3.1-Pro", 1048576, 131072, true, true),
+  model("Kimi-K3.1-Pro-Highspeed", 1048576, 131072, true, true),
+  model("GLM-5.3-Flash", 1048576, 131072, true, true),
+  model("MiniMax-M3.1-Flash", 1048576, 131072, true, true),
+  model("Qwen3.8-Flash", 1048576, 131072, true, true),
+  model("GLM-5.3", 1048576, 131072, false, true),
+  model("MiniMax-M3", 1048576, 131072, true, true),
+  model("DeepSeek-V4.1-Flash", 1048576, 131072, true, true),
+  model("Kimi-K3", 1024000, 131072, true, true),
+  model("DeepSeek-V4-Pro-0813", 1048576, 131072, false, true),
+  model("Qwen3.8-Max", 1048576, 131072, true, true),
+  model("DeepSeek-V4-Flash-0731", 1048576, 131072, false, true),
+  model("GLM-5.2", 1048576, 131072, false, true),
+  model("Spark-X2.5", 262144, 131072, true, false),
+  model("GLM-5.1", 206848, 131072, false, true),
+  model("Qwen3.7-Max", 1014784, 131072, false, true),
+  model("Kimi-K2.7-Code", 262144, 131072, true, true),
+  model("Kimi-K2.6", 262144, 131072, true, true),
+  model("Kimi-K2.5", 262144, 131072, true, true),
+  model("GLM-5", 204800, 131072, false, true),
+  model("SCNet-Max", 1048576, 131072, true, true, true),
+  model("MiniMax-M2.7", 204800, 131072, false, true),
+  model("MiniMax-M2.5", 204800, 131072, false, true),
+  model("Qwen3.7-Plus", 1014784, 131072, true, true),
+  model("Qwen3.6-27B", 262144, 131072, false, false),
+  model("Qwen3.5-122B-A10B", 102400, 131072, true, false),
+];

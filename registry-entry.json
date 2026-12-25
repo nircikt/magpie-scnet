@@ -1,0 +1,11 @@
+{
+  "package": "magpie-scnet",
+  "name": "超算互联网",
+  "providers": [
+    "scnet"
+  ],
+  "summary": {
+    "zh": "超算互联网（SCNet）供应商：完整模型目录、五种登录、自动续期、分模型免费额度与每日福利。",
+    "en": "SCNet provider for Magpie: full model catalog, five sign-in methods, automatic session renewal, per-model free-credit quota and daily rewards."
+  }
+}
