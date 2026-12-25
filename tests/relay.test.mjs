@@ -620,22 +620,27 @@ describe("createScnetFetch", () => {
     assert.equal(cancelled, true);
   });
 
-  test("其它模型的 402 不改写", async () => {
-    const original = jsonResponse({ error: { code: "QUOTA_EXCEEDED" } }, 402);
-    const out = await createScnetFetch({ fetchImpl: recordingFetch(original), key: "sk-test" })(CHAT_URL, {
+  test("其它模型的 402 同样映射 429（额度包按模型发放）", async () => {
+    const fetchImpl = recordingFetch(() => jsonResponse({ error: { message: "Insufficient Balance" } }, 402));
+    const out = await createScnetFetch({ fetchImpl, key: "sk-test" })(CHAT_URL, {
       method: "POST",
-      body: JSON.stringify({ model: "DeepSeek-V3" }),
+      body: JSON.stringify({ model: "GLM-5.4" }),
     });
-    assert.strictEqual(out, original);
+    assert.equal(out.status, 429);
+    const body = await out.json();
+    assert.equal(body.error.type, "insufficient_quota");
+    assert.equal(body.error.code, FREE_CREDIT_EMPTY_CODE);
+    assert.equal(body.error.message, EMPTY_QUOTA_MESSAGE);
   });
 
-  test("无 model 字段的 402 不改写", async () => {
-    const original = jsonResponse({ error: { code: "QUOTA_EXCEEDED" } }, 402);
-    const out = await createScnetFetch({ fetchImpl: recordingFetch(original), key: "sk-test" })(CHAT_URL, {
+  test("无 model 字段的 402 也按配额映射", async () => {
+    const fetchImpl = recordingFetch(() => jsonResponse({ error: { code: "QUOTA_EXCEEDED" } }, 402));
+    const out = await createScnetFetch({ fetchImpl, key: "sk-test" })(CHAT_URL, {
       method: "POST",
       body: JSON.stringify({ messages: [] }),
     });
-    assert.strictEqual(out, original);
+    assert.equal(out.status, 429);
+    assert.equal((await out.json()).error.code, FREE_CREDIT_EMPTY_CODE);
   });
 
   test("SCNet-Max 401 不做配额映射", async () => {

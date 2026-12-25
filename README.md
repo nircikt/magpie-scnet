@@ -9,7 +9,7 @@
 - **自动续期**：按桌面客户端的三段链续会话：`current-user-info` 滑动 → `desktopToken` 换票 → RSA 密码密文静默重登；续期后自动换取活动 API Key。宿主按 `refreshLead` 调度，不用手动重新登录。
 - **免费额度卡片**：按模型汇总生效中的免费额度包（剩余 / 总量 / 到期时间 / 使用百分比），SCNet-Max 优先；纯 API Key 账号明确提示看不到明细，不伪造数字。
 - **每日福利**：活动列表 → 领取状态 → 领取并复查到账；含客户端固定券（需要 BIOS 序列号的券按同样算法生成 couponCode）。
-- **请求自适应**：`max_completion_tokens → max_tokens`、`x-magpie-effort` 思考档映射、5xx 伪装参数错误的归一、`400 + 10013` 同一请求体只自愈一次、SSE 中途中断帧改写、SCNet-Max 额度耗尽映射 429 供多账号故障切换。
+- **请求自适应**：`max_completion_tokens → max_tokens`、`x-magpie-effort` 思考档映射、5xx 伪装参数错误的归一、`400 + 10013` 同一请求体只自愈一次、SSE 中途中断帧改写、任意模型 402（无额度/无余额）映射 429 供多账号故障切换。
 - **零依赖**：纯 ESM，只依赖 Node 内置模块与全局 `fetch`；全部测试离线（注入 fetch 桩）。
 
 ## 安装

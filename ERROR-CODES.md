@@ -4,7 +4,7 @@
 
 | 码 | 含义 | 处理 |
 | --- | --- | --- |
-| `SCNET_FREE_CREDIT_EMPTY` | SCNet-Max 免费额度耗尽（映射为 HTTP 429 + `insufficient_quota`） | Magpie 按账号路由尝试下一个账号，可在 Magpie 用量页签到领取后再试 |
+| `SCNET_FREE_CREDIT_EMPTY` | 当前模型没有可用额度（免费额度包未覆盖或已用尽；映射为 HTTP 429 + `insufficient_quota`） | Magpie 按账号路由尝试下一个账号，可在 Magpie 用量页签到领取对应模型礼包后再试 |
 
 ## 平台返回码（节选）
 
@@ -26,7 +26,7 @@
 | --- | --- | --- |
 | 400 | JSON 错误（非 10013） | 原样透传 |
 | 401 | 鉴权失败 | 原样透传，由 Magpie 标记账号并尝试续期 |
-| 402 | 余额/额度不足 | SCNet-Max 映射 429 `SCNET_FREE_CREDIT_EMPTY`；其它模型原样透传 |
+| 402 | 余额/额度不足（免费额度包按模型发放，未覆盖的模型同样返回 402） | 任意模型统一映射 429 `SCNET_FREE_CREDIT_EMPTY` |
 | 429 | 限流或额度耗尽 | 原样透传；额度耗尽由网关按错误文案处理 |
 | 5xx | `invalid_request_error` 且码为 10008/10009 或无码 | 归一为 `api_error` 可重试；其它 5xx 原样透传 |
 | 2xx | SSE 中 `error.message` 含 interrupted 且已见内容、未见终止帧 | 改写错误文案为可重试的传输中断 |

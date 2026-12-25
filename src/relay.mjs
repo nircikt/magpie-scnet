@@ -3,7 +3,6 @@
 
 import {
   BASE,
-  DEFAULT_MODEL_ID,
   EMPTY_QUOTA_MESSAGE,
   FREE_CREDIT_EMPTY_CODE,
   THINKING_LEVEL_MAP,
@@ -352,7 +351,8 @@ export function createRetryFetch({
 /**
  * SCNet 专用 fetch：只放行 chat/completions，注入 Bearer、剥掉无关鉴权头，
  * 合并 Request/init 两个来源的 headers/body/signal（init 优先），
- * 再经请求改写与重试包装转发；SCNet-Max 的配额类失败统一映射成 429 免费额度耗尽。
+ * 再经请求改写与重试包装转发；上游 402（额度包不覆盖该模型或余额为 0）
+ * 统一映射成 429 免费额度耗尽，让宿主按账号路由换下一个账号。
  */
 export function createScnetFetch({ fetchImpl = globalThis.fetch, key, onLog } = {}) {
   const log = (level, message) => {
@@ -383,8 +383,6 @@ export function createScnetFetch({ fetchImpl = globalThis.fetch, key, onLog } = 
     const signal = init?.signal ?? request?.signal;
     const rawBody = init?.body ?? (request?.body ? await request.text() : undefined);
 
-    const model = parseJsonObject(rawBody)?.model;
-    const isDefaultModel = typeof model === "string" && model.toLowerCase() === DEFAULT_MODEL_ID.toLowerCase();
     const rewritten = rewriteRequestBody(rawBody, headers);
 
     const response = await upstream(url, {
@@ -396,7 +394,8 @@ export function createScnetFetch({ fetchImpl = globalThis.fetch, key, onLog } = 
       redirect: "error",
     });
 
-    if (isDefaultModel && !response.ok && response.status !== 401) {
+    // 402 不区分模型：免费额度包按模型发放，任何一个模型没有包包都是同一处理。
+    if (!response.ok && response.status !== 401) {
       let errorBody = null;
       try {
         errorBody = JSON.parse(await readTextLimited(response.clone(), ERROR_BODY_LIMIT));

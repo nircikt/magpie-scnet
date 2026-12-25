@@ -1,6 +1,6 @@
 {
   "name": "magpie-scnet",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "超算互联网（SCNet）Magpie provider：完整模型目录、五种登录、自动续期、分模型免费额度与每日福利。",
   "type": "module",
   "main": "./index.mjs",

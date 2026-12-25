@@ -60,7 +60,7 @@ export const THINKING_LEVEL_MAP = Object.freeze({
 
 export const FREE_CREDIT_EMPTY_CODE = "SCNET_FREE_CREDIT_EMPTY";
 export const EMPTY_QUOTA_MESSAGE =
-  "SCNet-Max 免费额度已用尽，请在 Magpie 用量页签到领取，或到 SCNet 控制台查看额度。";
+  "超算互联网：该模型没有可用额度（免费额度包未覆盖它或已用尽）。可在 Magpie 用量页签到领取对应模型礼包，或到 SCNet 控制台充值/查看额度。";
 
 /** 每日固定券（客户端会尝试领取的两张）。 */
 export const FIXED_COUPONS = [
