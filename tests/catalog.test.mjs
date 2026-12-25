@@ -347,15 +347,16 @@ test("fetchGatewayModelIds：超时后返回 ok:false", async () => {
   assert.match(result.error, /abort/i);
 });
 
-test("mergeWithGateway：只留网关 id，顺序同网关，缺元数据的 id 不编造能力", () => {
+test("mergeWithGateway：只留网关 id，默认模型排第一，缺元数据的 id 不编造能力", () => {
   const metas = [
     { id: "SCNet-Max", name: "SCNet-Max", input: ["text", "image"], context: 1048576, output: 131072, toolCalling: true, reasoning: true, free: true },
     { id: "GLM-5.4", name: "GLM-5.4", input: ["text", "image"], context: 1048576, output: 131072, toolCalling: true, reasoning: false, free: false },
   ];
   const merged = mergeWithGateway(metas, ["GLM-5.4", "Mystery-9", "SCNet-Max", "glm-5.4"]);
-  assert.deepEqual(merged.map((meta) => meta.id), ["GLM-5.4", "Mystery-9", "SCNet-Max"]);
+  assert.deepEqual(merged.map((meta) => meta.id), ["SCNet-Max", "GLM-5.4", "Mystery-9"]);
   assert.equal(merged[0].context, 1048576, "已知模型保留元数据");
-  assert.deepEqual(merged[1], {
+  assert.equal(merged[1].free, false);
+  assert.deepEqual(merged[2], {
     id: "Mystery-9",
     name: "Mystery-9",
     input: ["text"],
@@ -365,7 +366,7 @@ test("mergeWithGateway：只留网关 id，顺序同网关，缺元数据的 id 
     reasoning: false,
     free: false,
   });
-  assert.equal(merged[2].free, true);
+  assert.equal(merged[0].free, true);
 });
 
 test("mergeWithGateway：ids 为空或失败时返回本地列表，默认模型排第一", () => {

@@ -484,7 +484,8 @@ export const ScnetPlugin = async ({ client } = {}, options = {}) => {
         if (!cookies) {
           return { outcome: "ineligible", message: "福利领取需要网页会话（短信、密码或客户端导入登录）" };
         }
-        const accountKey = auth?.accountId ?? auth?.uid ?? (cookies.Token ? cookies.Token.slice(0, 12) : "?");
+        // 缓存键不落令牌原文：无账号标识时用凭据哈希兜底。
+        const accountKey = auth?.accountId || auth?.uid || cacheKeyOf(auth, cookies);
         const memoKey = `${accountKey}|${beijingDay()}`;
         const memo = checkinMemo.get(memoKey);
         if (memo && Date.now() - memo.at < CHECKIN_COOLDOWN_MS) return memo.result;

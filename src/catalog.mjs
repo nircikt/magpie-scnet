@@ -273,11 +273,13 @@ export function mergeWithGateway(metas, ids) {
   if (!incoming.length) return preferDefault(list.map((meta) => ({ ...meta })));
 
   const byKey = new Map(list.map((meta) => [String(meta?.id ?? "").toLowerCase(), meta]));
-  return incoming.map((id) => {
+  const merged = incoming.map((id) => {
     const known = byKey.get(id.toLowerCase());
     // 以网关的写法为准（上游只认它给的 id），元数据从本地补。
     return known ? { ...known, id } : minimalMeta(id);
   });
+  // 默认模型必须排在最前：宿主只展示前若干个模型，不能把 SCNet-Max 挤到列表后面。
+  return preferDefault(merged);
 }
 
 /** 额度列表里余额大于 0 的模型（小写）集合。 */
