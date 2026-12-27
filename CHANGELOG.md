@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 — 2026-12-28
+
+- 插件图标换成官网（https://www.scnet.cn）的站点图标：取 `<link rel="icon">` 指向的 `/acx/resource/sites/isclogo?logoType=ico`（48×48 PNG，RGBA 透明底），替换上一版手绘占位 SVG。`magpie.icon`、`src/icon.mjs`、`.icon-dataurl.txt` 三处同值。
+
 ## 0.1.1 — 2026-12-25
 
 - 上游 402（余额/额度不足）不再只对 SCNet-Max 生效：任意模型的 402 统一映射为 429 `insufficient_quota` + `SCNET_FREE_CREDIT_EMPTY`，错误文案改为说明「该模型没有可用额度」，宿主可按账号自动切换。
