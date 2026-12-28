@@ -113,6 +113,12 @@ test("sendSmsCode：成功后返回平台 Cookie 串", async () => {
   assert.equal(calls[0].init.method, "POST");
   const params = new URLSearchParams(calls[0].init.body);
   assert.equal(params.get("phoneNum"), PHONE);
+  // 与官方桌面客户端 axios 实例一致，不带浏览器 Origin/Referer/UA
+  assert.equal(calls[0].init.headers.source, "Electron");
+  assert.equal(calls[0].init.headers.version, "1.0.0");
+  assert.equal(calls[0].init.headers.Origin, undefined);
+  assert.equal(calls[0].init.headers.Referer, undefined);
+  assert.equal(calls[0].init.headers["User-Agent"], undefined);
 });
 
 test("sendSmsCode：200 与空 code 都算成功", async () => {
@@ -145,6 +151,23 @@ test("sendSmsCode：HTTP 失败时保留状态码", async () => {
     () => sendSmsCode(PHONE, { fetchImpl }),
     (error) => error.status === 500 && error.code === "500" && /服务异常/.test(error.message),
   );
+});
+
+test("sendSmsCode：1016 / 1021 / 1022 给出可执行的中文提示", async () => {
+  const cases = [
+    ["1016", "sending message code failed", /平台短信通道发送失败/],
+    ["1021", "too many requests", /5 分钟后重试/],
+    ["1022", "phone not found", /手机号不存在/],
+  ];
+  for (const [code, msg, hint] of cases) {
+    const { fetchImpl } = stubFetch([
+      ["sendDesktopClientPhoneCode.action", () => reply({ code, msg })],
+    ]);
+    await assert.rejects(
+      () => sendSmsCode(PHONE, { fetchImpl }),
+      (error) => error instanceof ScnetError && error.code === code && hint.test(error.message),
+    );
+  }
 });
 
 test("loginBySmsCode：带回 Cookie 提交验证码并建立会话", async () => {

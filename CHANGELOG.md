@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 — 2026-12-28
+
+- 短信/账号密码等表单登录请求头对齐官方桌面客户端：`Content-Type: application/x-www-form-urlencoded; charset=UTF-8` + `source: Electron` + `version: 1.0.0`，去掉浏览器 `Origin`/`Referer`/`User-Agent`，避免平台把桌面端登录接口当成网页请求。
+- 登录错误码补中文可执行提示：1001/1003/1005/1006/1013/1014/1015/1016/1019/1020/1021/1022/2022（与官方客户端错误码表同源），保留平台原文与 code。发送短信返回 1016 时明确提示平台短信通道失败及替代登录方式。
+- 新增表单请求头与 1016/1021/1022 提示回归测试。
+
 ## 0.1.2 — 2026-12-28
 
 - 插件图标换成官网（https://www.scnet.cn）的站点图标：取 `<link rel="icon">` 指向的 `/acx/resource/sites/isclogo?logoType=ico`（48×48 PNG，RGBA 透明底），替换上一版手绘占位 SVG。`magpie.icon`、`src/icon.mjs`、`.icon-dataurl.txt` 三处同值。

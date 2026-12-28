@@ -36,6 +36,30 @@ function responseMessage(res, fallback) {
   return text ? text.slice(0, 120) : fallback;
 }
 
+/** 平台登录错误码 → 可执行的中文提示（与官方客户端 Qd 表同源）。 */
+const AUTH_ERROR_HINTS = Object.freeze({
+  "1001": "平台内部错误，稍后重试",
+  "1003": "请求参数不完整，请检查手机号后重试",
+  "1005": "验证码发送过于频繁，请稍后再试",
+  "1006": "短信验证码无效或已失效，请重新获取",
+  "1013": "平台不支持虚拟号码，请更换手机号",
+  "1014": "登录名或密码错误，请核对超算互联网登录名",
+  "1015": "令牌无效或已过期，请重新登录",
+  "1016": "平台短信通道发送失败（非本机或插件问题）；稍后重试，或改用「账号 + 密码」「网页 Cookie 登录」「从本机超算客户端导入」",
+  "1019": "该账号没有权限登录客户端",
+  "1020": "此站点不支持客户端功能",
+  "1021": "获取次数已达上限，请 5 分钟后重试",
+  "1022": "手机号不存在，请确认该号码已注册超算互联网",
+  "2022": "一小时内该手机号发送次数已超过限制",
+});
+
+function authErrorMessage(prefix, res, fallback) {
+  const code = responseCode(res);
+  const raw = responseMessage(res, fallback);
+  const hint = AUTH_ERROR_HINTS[code];
+  return hint ? `${prefix}${raw}（code ${code}）：${hint}` : `${prefix}${raw}`;
+}
+
 /**
  * 用登录页同款 RSA 公钥做 PKCS#1 加密，返回 base64。
  * PKCS#1 v1.5 自带随机填充，同一个密码每次得到的密文都不同。
@@ -73,7 +97,7 @@ export function sessionFromLogin(res, body) {
 export async function sendSmsCode(phone, { fetchImpl = globalThis.fetch, signal } = {}) {
   const res = await postForm(AUTH.sms, { phoneNum: phone }, { fetchImpl, signal });
   if (!responseOk(res)) {
-    throw new ScnetError(`发送短信验证码失败：${responseMessage(res, "平台没有返回提示信息")}`, {
+    throw new ScnetError(authErrorMessage("发送短信验证码失败：", res, "平台没有返回提示信息"), {
       status: res.ok ? 400 : res.status,
       code: responseCode(res),
     });
@@ -89,7 +113,7 @@ export async function loginBySmsCode(code, cookie, { fetchImpl = globalThis.fetc
     { cookie: cookie ?? "", fetchImpl, signal },
   );
   if (!responseOk(res)) {
-    throw new ScnetError(`短信验证码登录失败：${responseMessage(res, "平台没有返回提示信息")}`, {
+    throw new ScnetError(authErrorMessage("短信验证码登录失败：", res, "平台没有返回提示信息"), {
       status: 401,
       code: responseCode(res) || "401",
     });
@@ -121,7 +145,7 @@ export async function loginByPasswordAccount(username, password, { fetchImpl = g
       code === "1014"
         ? "账号密码登录被拒（1014）：登录名不是手机号，请填超算互联网的账号登录名（如 actdly63ba）；" +
           "忘记密码可改用「手机号 + 短信验证码」登录，或选择「从本机超算客户端导入」"
-        : `账号密码登录失败：${responseMessage(res, "平台没有返回提示信息")}`;
+        : authErrorMessage("账号密码登录失败：", res, "平台没有返回提示信息");
     throw new ScnetError(message, { status: res.ok ? 401 : res.status, code });
   }
   const login = sessionFromLogin(res, res.json ?? {});
@@ -133,7 +157,7 @@ export async function loginByDesktopToken(desktopToken, { fetchImpl = globalThis
   const res = await postForm(AUTH.tokenLogin, { desktopToken, sensors_anon_id: "" }, { fetchImpl, signal });
   if (!responseOk(res)) {
     const code = responseCode(res);
-    throw new ScnetError(`桌面令牌登录失败：${responseMessage(res, "平台没有返回提示信息")}`, {
+    throw new ScnetError(authErrorMessage("桌面令牌登录失败：", res, "平台没有返回提示信息"), {
       status: code === "1015" ? 401 : res.status,
       code,
     });
@@ -154,7 +178,7 @@ export async function loginByPasswordCipher(username, passwordCipher, { fetchImp
     { fetchImpl, signal },
   );
   if (!responseOk(res)) {
-    throw new ScnetError(`账号密码登录失败：${responseMessage(res, "平台没有返回提示信息")}`, {
+    throw new ScnetError(authErrorMessage("账号密码登录失败：", res, "平台没有返回提示信息"), {
       status: res.status === 200 ? 401 : res.status,
       code: responseCode(res),
     });

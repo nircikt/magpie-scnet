@@ -118,11 +118,12 @@ export async function postForm(
   params,
   { cookie = "", signal, timeoutMs = 20000, fetchImpl = globalThis.fetch } = {},
 ) {
+  // 与官方桌面客户端的 axios 实例一致：只带表单类型与 Electron 标识，
+  // 不带浏览器 Origin/Referer/UA，否则会被平台当成网页请求而拒绝下发短信。
   const headers = {
     "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-    "User-Agent": UA,
-    Origin: WWW,
-    Referer: `${WWW}/`,
+    source: "Electron",
+    version: "1.0.0",
     ...(cookie ? { Cookie: cookie } : {}),
   };
   const res = await fetchImpl(url, {
